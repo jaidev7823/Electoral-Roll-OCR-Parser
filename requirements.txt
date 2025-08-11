@@ -1,0 +1,2 @@
+# No external dependencies required
+# SQLite3 is included with Python standard library

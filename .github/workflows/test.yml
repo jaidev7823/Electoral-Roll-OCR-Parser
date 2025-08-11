@@ -1,0 +1,44 @@
+name: Test Electoral Data Parser
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.6, 3.7, 3.8, 3.9, '3.10', '3.11']
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v3
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run setup check
+      run: python setup.py
+    
+    - name: Test parser with sample data
+      run: |
+        cp sample_data.txt data.txt
+        python parse_electoral_data.py
+    
+    - name: Test database creation
+      run: |
+        python -c "import sqlite3; conn = sqlite3.connect('electoral_data.db'); print('Database created successfully'); conn.close()"
+    
+    - name: Test basic queries
+      run: |
+        sqlite3 electoral_data.db "SELECT COUNT(*) FROM voters;"
+        sqlite3 electoral_data.db "SELECT gender, COUNT(*) FROM voters GROUP BY gender;"
